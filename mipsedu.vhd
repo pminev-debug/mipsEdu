@@ -4,26 +4,19 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.STD_LOGIC_unsigned.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
-
 entity mipsedu is
 	port (mclk : in std_logic; 
 			rst: in std_logic;
 			result: out std_logic_vector(7 downto 0));
-
 end mipsedu;
 
 architecture Behavioral of mipsedu is
 
 	type imem_array is array (0 to 63) of std_logic_vector (7 downto 0);
-   signal imem : imem_array := (OTHERS => (OTHERS => '0'));
+    signal imem : imem_array := (OTHERS => (OTHERS => '0'));
 	
 	 type rf_array is array (0 to 31) of std_logic_vector (31 downto 0);
-    signal RF : rf_array := (OTHERS => (OTHERS => '0'));	
+     signal RF : rf_array := (OTHERS => (OTHERS => '0'));	
 	
 	signal PC, PC_next : std_logic_vector(5 downto 0) :=  (OTHERS => '0');
 	signal instr : std_logic_vector(31 downto 0) :=  (OTHERS => '0');
@@ -34,7 +27,7 @@ architecture Behavioral of mipsedu is
 
 	
 	signal Imm : std_logic_vector(31 downto 0) :=  (OTHERS => '0');
-   signal ShiftLeft2  : std_logic_vector(31 downto 0) :=  (OTHERS => '0');
+    signal ShiftLeft2  : std_logic_vector(31 downto 0) :=  (OTHERS => '0');
 	
 	signal regWr : std_logic := '0'; -- Write Enable
 	signal RW   : std_logic_vector(4 downto 0) :=   (OTHERS => '0'); -- Reg Dest (rd)
@@ -55,11 +48,9 @@ architecture Behavioral of mipsedu is
 	signal BrNotEq : std_logic :=  '0'; -- Branch Not Equal Flag
 	signal PCSrc : std_logic :=  '0'; -- PC Branch Flag
 	signal Jump : std_logic :=  '0'; -- PC Jump Flag
-
-	
 	
 	 type dmem_array is array (0 to 63) of std_logic_vector (7 downto 0);
-    signal DataMem : dmem_array := (OTHERS => (OTHERS => '0'));
+     signal DataMem : dmem_array := (OTHERS => (OTHERS => '0'));
 	 signal MemAddress			: std_logic_vector(5 downto 0);
 	 signal WriteData 			: std_logic_vector(31 downto 0);	 
 	 signal ReadData 				: std_logic_vector(31 downto 0);	 
@@ -70,7 +61,6 @@ architecture Behavioral of mipsedu is
 
 	 signal clk   : std_logic;
 	 signal count : std_logic_vector(26 downto 0) := (others=>'0');
-	 
 
 begin
 
@@ -109,11 +99,6 @@ begin
  imem(30) <= "00000000";
  imem(31) <= "00001000"; -- J 2 ( PC = 2 )
  
- 
- 
--- 000100
--- 100011 01001 01000 0000000000001000-lw
-
  	process (mclk) --DIV
 	begin
 		if (mclk='1' and mclk'event) then
@@ -129,8 +114,7 @@ begin
 		if (rst = '1') then
 			PC <= (OTHERS => '0');
 		elsif rising_edge(clk) then
-			PC <= PC_next;
-						
+			PC <= PC_next;		
 		end if;
 	end process;	
 	 
@@ -143,16 +127,16 @@ begin
 	PC_Next <= JumpAddr when Jump = '1' else PCBrNext;
 	 	 
 	process (PC)      	--INSTRUCTION MEMORY
-   begin
+        begin
 			instr(7 downto 0)   <= imem(to_integer(unsigned(PC)));
 			instr(15 downto 8)  <= imem(to_integer(unsigned(PC+1)));
 			instr(23 downto 16) <= imem(to_integer(unsigned(PC+2)));
 			instr(31 downto 24) <= imem(to_integer(unsigned(PC+3)));
-   end process;	
+    end process;	
 
 
 	process (clk, rst, regWr, RW, RB, RA, BusW)	--Register File
-   begin			
+       begin			
 	      BusA <= RF(to_integer(unsigned(RA)));
 			BusB <= RF(to_integer(unsigned(RB)));	
 		if (rst = '1') then
@@ -165,7 +149,7 @@ begin
 				RF(to_integer(unsigned(RW))) <= BusW(31 downto 0);
 			end if;
 	  	end if;
-   end process;  
+    end process;  
 
 	RA <= instr(25 downto 21);
 	RB <= instr(20 downto 16);
@@ -174,9 +158,7 @@ begin
 	Imm <= (31 downto 16 => instr(15)) & instr(15 downto 0); -- Sign Extend
 	ShiftLeft2 <= Imm(29 downto 0) & "00" ;
 	PC_Branch <= PCplus4 + ShiftLeft2(5 downto 0);
-	
-	
-   
+	  
 	--ALU
 process (aluCtrl, A, B) is
 	begin		
@@ -192,9 +174,7 @@ process (aluCtrl, A, B) is
 			when "0100" => --ADD
 				aluRes(31 downto 0) <= A + B;
 			when "1100" => --SUB
-				aluRes(31 downto 0) <= A - B; --- substract ??????
-			when "1101" => --SLT
-				aluRes(31 downto 0) <= A - B; --- ????????
+				aluRes(31 downto 0) <= A - B;
 			when others =>				
 		end case;
 	end process;
@@ -222,7 +202,6 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				when "100010" => aluCtrl <= "1100"; -- SUB
 				when "100011" => aluCtrl <= "1100"; -- SUBU
 				when "100110" => aluCtrl <= "0010"; -- XOR
-				when "101010" => aluCtrl <= "1101"; -- SLT
 				when others =>				
 			end case;
 			ALUSrc <= '0';
@@ -230,7 +209,7 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 			regWr <= '1';
 			MemtoReg <='0';
 			MemRead <= '0';
-		   MemWrite <='0';
+		    MemWrite <='0';
 			BrEq <='0';
 			BrNotEq <='0';
 			Jump <= '0';
@@ -241,17 +220,16 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				when "100" => aluCtrl <= "0000"; -- ANDI
 				when "101" => aluCtrl <= "0001"; -- ORI
 				when "110" => aluCtrl <= "1100"; -- XORI
-				when "010" => aluCtrl <= "1101"; -- SLTI
 				when others =>				
 			end case;
 			ALUSrc <= '1';
 			RegDst <= '1';
 			MemtoReg <='0';
 			MemRead <= '0';
-		   MemWrite <='0';
-	  	   BrEq <='0';
+		    MemWrite <='0';
+	  	    BrEq <='0';
 			BrNotEq <='0';		
-		   Jump <= '0';
+		    Jump <= '0';
 			
 		elsif (instr(31 downto 26) = "100011") then		-- LW
 				 aluCtrl <= "0100"; 
@@ -263,8 +241,6 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				 BrEq <='0';
 				 BrNotEq <='0';
 				 Jump <= '0';
-				 
-		--- .............
 		
 		elsif (instr(31 downto 26) = "101011") then		-- SW
 				 aluCtrl <= "0100"; 
@@ -276,8 +252,7 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				 BrEq <='0';
 				 BrNotEq <='0';
 				 Jump <= '0';
-				 
-		--- .............
+
 		elsif (instr(31 downto 26) = "000100") then		-- BEQ
 				 aluCtrl <= "1100"; 
 				 ALUSrc <= '0';
@@ -288,9 +263,7 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				 BrEq <='1';
 				 BrNotEq <='0';
 				 Jump <= '0';
-				 
-		--- .............
-		
+						
 		elsif (instr(31 downto 26) = "000101") then		-- BNE
 				 aluCtrl <= "1100"; 
 				 ALUSrc <= '0';
@@ -301,9 +274,6 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				 BrEq <='0';
 				 BrNotEq <='1';
 				 Jump <= '0';
-				 
-		--- .............
-		
 		
 		elsif (instr(31 downto 26) = "000010") then		-- Jump
 				 aluCtrl <= "1100"; -- Don't care
@@ -314,16 +284,14 @@ process(instr) 	--CONTROL (Decode Instruction and Generate Control Signals)
 				 MemWrite <= '0';
 				 BrEq <= '0';
 				 BrNotEq <= '0';
-				 Jump <= '1';
-				 
-		--- .............		
+				 Jump <= '1';	
 		end if;
 		
 end process;			
 	 MemAddress <= aluRes(5 downto 0);
 --Data memory
 	process ( MemWrite, MemRead, rst, MemAddress)
-   begin		
+        begin		
 			if (rst = '1') then
 				DataMem <= (OTHERS => (OTHERS => '0'));
 				DataMem(3) <= "00000110";
@@ -340,16 +308,12 @@ end process;
 				  ReadData(23 downto 16) <= DataMem(to_integer(unsigned(MemAddress + 2)));
 				   ReadData(31 downto 24) <= DataMem(to_integer(unsigned(MemAddress + 3)));
 			elsif(MemWrite = '1') then
-			--	if(falling_edge(clk)) then 
 				   DataMem(to_integer(unsigned(MemAddress))) <= WriteData(7 downto 0);
 					 DataMem(to_integer(unsigned(MemAddress + 1))) <= WriteData(15 downto 8);
 					  DataMem(to_integer(unsigned(MemAddress + 2))) <= WriteData(23 downto 16);
 					   DataMem(to_integer(unsigned(MemAddress + 3))) <= WriteData(31 downto 24);
-						
-					
-				--end if;
 			end if;
-   end process;  	
+    end process;  	
 
 	result(5 downto 0) <= PC;
 
